@@ -62,6 +62,87 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // TODO 8: Tambahkan minimal 2 mata kuliah lagi dengan semester berbeda, 1 mahasiswa tambahan, 2 tugas, dan contoh data submission
+        // === TODO 8: Tambahkan minimal 2 mata kuliah lagi dengan semester berbeda, 1 mahasiswa tambahan, 2 tugas, dan contoh data submission ===
+
+        // Mahasiswa Tambahan
+        $mahasiswa2 = User::updateOrCreate(
+            ['email' => 'siti@celoe.test'],
+            [
+                'name' => 'Siti Nurhaliza',
+                'password' => Hash::make('mahasiswa123'),
+                'role' => 'mahasiswa',
+                'nomor_induk' => '1301210002',
+            ]
+        );
+
+        // Mata Kuliah ke-2 (Semester Ganjil 2026/2027)
+        $course2 = MataKuliah::updateOrCreate(
+            ['kode_mk' => 'IF204'],
+            [
+                'nama_mk' => 'Basis Data Relasional',
+                'deskripsi' => 'Mata kuliah perancangan basis data relasional, normalisasi, ERD, dan optimasi query SQL.',
+                'sks' => 3,
+                'semester' => 'Ganjil 2026/2027',
+                'dosen_id' => $dosen->id,
+            ]
+        );
+
+        // Mata Kuliah ke-3 (Semester Genap 2026/2027 - Semester Berbeda)
+        $course3 = MataKuliah::updateOrCreate(
+            ['kode_mk' => 'IF402'],
+            [
+                'nama_mk' => 'Arsitektur Layanan Awan',
+                'deskripsi' => 'Mata kuliah implementasi komputasi awan, containerization, microservices, dan manajemen infrastruktur terdistribusi.',
+                'sks' => 3,
+                'semester' => 'Genap 2026/2027',
+                'dosen_id' => $dosen->id,
+            ]
+        );
+
+        // Daftarkan Mahasiswa ke Kelas
+        $course1->students()->syncWithoutDetaching([
+            $mahasiswa2->id => ['status' => 'approved'],
+        ]);
+        $course2->students()->syncWithoutDetaching([
+            $mahasiswa1->id => ['status' => 'approved'],
+        ]);
+
+        // Tugas 1 & Tugas 2 pada Mata Kuliah Pengembangan Aplikasi Website
+        $tugas1 = Assignment::updateOrCreate(
+            ['course_id' => $course1->id, 'judul' => 'Tugas 1: Implementasi Middleware & Eloquent ORM'],
+            [
+                'deskripsi' => 'Jelaskan cara kerja Route Middleware untuk proteksi peran pengguna serta implementasi relasi Eloquent pada studi kasus CeLOE LMS.',
+                'batas_waktu' => now()->addDays(5),
+            ]
+        );
+
+        $tugas2 = Assignment::updateOrCreate(
+            ['course_id' => $course1->id, 'judul' => 'Tugas 2: Ekspor Laporan CSV & Pengolahan Koleksi Data'],
+            [
+                'deskripsi' => 'Buat analisis pemanfaatan StreamedResponse pada Laravel untuk mengekspor rekapitulasi nilai mahasiswa ke format CSV.',
+                'batas_waktu' => now()->addDays(10),
+            ]
+        );
+
+        // Contoh Data Pengumpulan Tugas (Submission) & Penilaian Awal
+        Submission::updateOrCreate(
+            ['assignment_id' => $tugas1->id, 'student_id' => $mahasiswa1->id],
+            [
+                'jawaban' => 'Middleware di Laravel berfungsi menyaring HTTP request sebelum mencapai controller. Pada CeLOE LMS, RoleMiddleware memeriksa apakah role pengguna sesuai dengan parameter route.',
+                'waktu_kumpul' => now()->subHours(5),
+                'nilai' => 80,
+                'catatan_dosen' => 'Penjelasan sangat terstruktur dan tepat sasaran. Pertahankan!',
+            ]
+        );
+
+        Submission::updateOrCreate(
+            ['assignment_id' => $tugas1->id, 'student_id' => $mahasiswa2->id],
+            [
+                'jawaban' => 'Eloquent ORM mempermudah manipulasi relasi antar tabel seperti hasMany dan belongsTo, sedangkan middleware membatasi hak akses berdasarkan peran dosen maupun mahasiswa.',
+                'waktu_kumpul' => now()->subHours(2),
+                'nilai' => 90,
+                'catatan_dosen' => 'Analisis lengkap dan mudah dipahami.',
+            ]
+        );
     }
 }
