@@ -62,8 +62,6 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // === TODO 8: Tambahkan minimal 2 mata kuliah lagi dengan semester berbeda, 1 mahasiswa tambahan, 2 tugas, dan contoh data submission ===
-
         // Mahasiswa Tambahan
         $mahasiswa2 = User::updateOrCreate(
             ['email' => 'siti@celoe.test'],
@@ -112,7 +110,7 @@ class DatabaseSeeder extends Seeder
             ['course_id' => $course1->id, 'judul' => 'Tugas 1: Implementasi Middleware & Eloquent ORM'],
             [
                 'deskripsi' => 'Jelaskan cara kerja Route Middleware untuk proteksi peran pengguna serta implementasi relasi Eloquent pada studi kasus CeLOE LMS.',
-                'batas_waktu' => now()->addDays(5),
+                'deadline' => now()->addDays(5),
             ]
         );
 
@@ -120,26 +118,26 @@ class DatabaseSeeder extends Seeder
             ['course_id' => $course1->id, 'judul' => 'Tugas 2: Ekspor Laporan CSV & Pengolahan Koleksi Data'],
             [
                 'deskripsi' => 'Buat analisis pemanfaatan StreamedResponse pada Laravel untuk mengekspor rekapitulasi nilai mahasiswa ke format CSV.',
-                'batas_waktu' => now()->addDays(10),
+                'deadline' => now()->addDays(10),
             ]
         );
 
         // Contoh Data Pengumpulan Tugas (Submission) & Penilaian Awal
         Submission::updateOrCreate(
-            ['assignment_id' => $tugas1->id, 'student_id' => $mahasiswa1->id],
+            ['assignment_id' => $tugas1->id, 'user_id' => $mahasiswa1->id],
             [
                 'jawaban' => 'Middleware di Laravel berfungsi menyaring HTTP request sebelum mencapai controller. Pada CeLOE LMS, RoleMiddleware memeriksa apakah role pengguna sesuai dengan parameter route.',
-                'waktu_kumpul' => now()->subHours(5),
+                'submitted_at' => now()->subHours(5),
                 'nilai' => 80,
                 'catatan_dosen' => 'Penjelasan sangat terstruktur dan tepat sasaran. Pertahankan!',
             ]
         );
 
         Submission::updateOrCreate(
-            ['assignment_id' => $tugas1->id, 'student_id' => $mahasiswa2->id],
+            ['assignment_id' => $tugas1->id, 'user_id' => $mahasiswa2->id],
             [
                 'jawaban' => 'Eloquent ORM mempermudah manipulasi relasi antar tabel seperti hasMany dan belongsTo, sedangkan middleware membatasi hak akses berdasarkan peran dosen maupun mahasiswa.',
-                'waktu_kumpul' => now()->subHours(2),
+                'submitted_at' => now()->subHours(2),
                 'nilai' => 90,
                 'catatan_dosen' => 'Analisis lengkap dan mudah dipahami.',
             ]
